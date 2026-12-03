@@ -14,7 +14,7 @@
   <title>
     <![CDATA[Building with AI & Azure]]>
   </title>
-  <updated>2026-12-03T08:00:58.874Z</updated>
+  <updated>2026-12-03T09:18:10.516Z</updated>
   <entry>
     <author>
       <name>Ricky Gummadi</name>
@@ -35,7 +35,7 @@
     <published>2026-12-03T19:30:00.000Z</published>
     <summary>Copilot and Claude can now approve pull requests. Scope where approvals count, keep people on sensitive paths, make activity attributable and measure delivery.</summary>
     <title>Should an Agent Approve a Pull Request? Human-Led Agentic SDLC on GitHub</title>
-    <updated>2026-12-03T08:00:58.874Z</updated>
+    <updated>2026-12-03T09:18:10.516Z</updated>
   </entry>
   <entry>
     <author>
@@ -57,7 +57,7 @@
     <published>2026-12-01T19:30:00.000Z</published>
     <summary>Read 429s by cause across API Management, Azure AI Gateway and Foundry, with retry, ownership and chargeback rules that keep one meter for the bill.</summary>
     <title>Not Every 429 Is a Rate Limit: Token Budgets Across Azure AI Gateway, API Management and Foundry</title>
-    <updated>2026-12-03T08:00:58.871Z</updated>
+    <updated>2026-12-03T09:18:10.513Z</updated>
   </entry>
   <entry>
     <author>
@@ -79,7 +79,7 @@
     <published>2026-11-29T19:30:00.000Z</published>
     <summary>Blocking settings from Defender's original Copilot Studio onboarding don't migrate on 23 December. Re-create the rules this week, then clean up the agent estate: inventory, owners and sponsors, blueprints and access packages, who builds versus who uses, and retirement.</summary>
     <title>Agent Sprawl in Microsoft 365: Owners, Blueprints and Defender Blocking Before 23 December</title>
-    <updated>2026-12-03T08:00:58.869Z</updated>
+    <updated>2026-12-03T09:18:10.511Z</updated>
   </entry>
   <entry>
     <author>
@@ -103,7 +103,7 @@
     <published>2026-11-26T19:30:00.000Z</published>
     <summary>Assign each MCP tool decision to an owner, from registry and gateway to Entra, network and runtime controls, and build a default deny baseline for Azure agents.</summary>
     <title>Who Decides Which MCP Tools an Agent Can Call? Registry, Gateway, Identity and Network After Ignite</title>
-    <updated>2026-12-03T08:00:58.862Z</updated>
+    <updated>2026-12-03T09:18:10.504Z</updated>
   </entry>
   <entry>
     <author>
@@ -126,7 +126,7 @@
     <published>2026-11-24T19:30:00.000Z</published>
     <summary>The Mastra npm compromise showed what a dependency can reach at install time. Learn how to respond and harden agent builds on GitHub Actions and Azure DevOps.</summary>
     <title>Your Agent SDK Carried the Payload: Hardening Agent Build Pipelines After the Mastra npm Compromise</title>
-    <updated>2026-12-03T08:00:58.860Z</updated>
+    <updated>2026-12-03T09:18:10.502Z</updated>
   </entry>
   <entry>
     <author>
@@ -149,7 +149,7 @@
     <published>2026-11-22T19:30:00.000Z</published>
     <summary>Compare three ways to run Azure AI Gateway alongside API Management, with practical guidance on New Zealand residency, MCP governance, ownership and tracing.</summary>
     <title>Azure AI Gateway Is GA: When to Use It, When to Keep APIM, and Who Should Own It</title>
-    <updated>2026-12-03T08:00:58.857Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -173,7 +173,7 @@
     <published>2026-11-19T19:30:00.000Z</published>
     <summary>Contain AI agents on Azure with model intake checks, least-privilege identities, restricted egress and tested stop buttons for inference, identity and infrastructure.</summary>
     <title>AI Agent Containment on Azure: Stop Buttons, Identity and Network Controls</title>
-    <updated>2026-12-03T08:00:58.857Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -197,7 +197,7 @@
     <published>2026-11-17T19:30:00.000Z</published>
     <summary>Learn how Copilot Studio bring your own model connects to Microsoft Foundry, what it governs, and why resource isolation matters for API keys.</summary>
     <title>Copilot Studio Bring Your Own Model: Microsoft Foundry Governance and Security</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -221,7 +221,7 @@
     <published>2026-11-15T19:30:00.000Z</published>
     <summary>Secure GitHub Copilot coding agents with a practical baseline for VS Code, MCP, sandbox policies and Git, following November 2026 security updates.</summary>
     <title>GitHub Copilot Harness Security: Patch, Pin and Govern Your Coding Agents</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -249,7 +249,7 @@
     <published>2026-11-09T08:00:00.000Z</published>
     <summary>Microsoft saw an AI agent move from a GitHub secret search to Key Vault data theft in five minutes. Learn how keyless Azure AI reduces the risk.</summary>
     <title>AI Agents Exploit Leaked Keys in Minutes: Go Keyless on Azure</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.497Z</updated>
   </entry>
   <entry>
     <author>
@@ -273,7 +273,7 @@
     <published>2026-11-02T20:00:00.000Z</published>
     <summary>Compare GitHub Copilot CLI, Local and cloud agents in 2026. Learn where the Copilot SDK fits, how sessions run, and what sub-agents and AI Credits cost.</summary>
     <title>GitHub Copilot CLI vs Local vs Cloud: Agents Explained (2026)</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.497Z</updated>
   </entry>
   <entry>
     <author>
@@ -293,7 +293,7 @@
     <published>2026-10-29T20:00:00.000Z</published>
     <summary>Play SHIP IT, a 3D browser game that turns every GitHub Universe 2026 announcement into an interactive arcade mission. No download or sign-in required.</summary>
     <title>Play SHIP IT: The GitHub Universe 2026 Announcements Game</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -342,7 +342,7 @@
     <published>2026-06-25T12:00:00.000Z</published>
     <summary>A practical guide to AGENTS.md, Copilot instructions, Cursor rules, CLAUDE.md, GEMINI.md and skills. Choose the right context file, understand precedence, and see what the research says.</summary>
     <title>AGENTS.md vs Copilot Instructions vs Cursor Rules vs CLAUDE.md: Which AI Context File to Use, and When (2026)</title>
-    <updated>2026-12-03T08:00:58.840Z</updated>
+    <updated>2026-12-03T09:18:10.482Z</updated>
   </entry>
   <entry>
     <author>
@@ -394,7 +394,7 @@
 </blockquote>]]>
     </summary>
     <title>AI Engineering Coach: Measure How You Actually Code with AI</title>
-    <updated>2026-12-03T08:00:58.840Z</updated>
+    <updated>2026-12-03T09:18:10.482Z</updated>
   </entry>
   <entry>
     <author>
@@ -457,7 +457,7 @@
 </blockquote>]]>
     </summary>
     <title>Governance for AI Agents (Part 1): The Gap, the OWASP Agentic Top 10, and Where AGT Fits</title>
-    <updated>2026-12-03T08:00:58.840Z</updated>
+    <updated>2026-12-03T09:18:10.481Z</updated>
   </entry>
   <entry>
     <author>
@@ -516,7 +516,7 @@
     B_BEN --> Func</pre>]]>
     </summary>
     <title>APIM Backend Fan-out: Shared Backend + rewrite-uri vs One Backend Per API (A Real Benchmark)</title>
-    <updated>2026-12-03T08:00:58.840Z</updated>
+    <updated>2026-12-03T09:18:10.481Z</updated>
   </entry>
   <entry>
     <author>
@@ -555,7 +555,7 @@
     GW -->|"Unique IP per NS"| EXT["External Services"]</pre>]]>
     </summary>
     <title>AKS Static Egress Gateway: Per-Namespace Static Egress IPs</title>
-    <updated>2026-12-03T08:00:58.840Z</updated>
+    <updated>2026-12-03T09:18:10.481Z</updated>
   </entry>
   <entry>
     <author>
@@ -576,7 +576,7 @@
     <published>2026-01-09T11:00:00.000Z</published>
     <summary>A January 2026 snapshot of GitHub Copilot agent workflows, with November update notes and a link to Part 2 covering harnesses, cloud sandboxes and AI Credits.</summary>
     <title>The Four Types of GitHub Copilot Agents: Local, Background, Cloud, and Sub-Agents Explained</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.480Z</updated>
   </entry>
   <entry>
     <author>
@@ -608,7 +608,7 @@
 <p>The answer turned out to be yes - with some clever memory management and containerization. This blog post walks through the complete process of dockerizing OmniControl to run efficiently on a 12GB consumer GPU.</p>]]>
     </summary>
     <title>Running FLUX.1 OmniControl on a Consumer GPU: A Docker Implementation tested on RTX 3060</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.480Z</updated>
   </entry>
   <entry>
     <author>
@@ -691,7 +691,7 @@
     style data fill:#e8f5e9,stroke:#388e3c,stroke-width:2px</pre>]]>
     </summary>
     <title>Microsoft Foundry Cross-Region with Private Endpoints (Part 1)</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.480Z</updated>
   </entry>
   <entry>
     <author>
@@ -759,7 +759,7 @@
 <h2 id="Understanding-Oh-My-Posh-The-Modern-Prompt-Engine"><a href="#Understanding-Oh-My-Posh-The-Modern-Prompt-Engine" class="headerlink" title="Understanding Oh My Posh: The Modern Prompt Engine"></a>Understanding Oh My Posh: The Modern Prompt Engine</h2><p>Before diving into the automation, it’s worth understanding what Oh My Posh brings to the table and why it’s become the de facto standard for PowerShell prompt customization.</p>]]>
     </summary>
     <title>Pimp My Terminal - Terminal Customization with Oh My Posh - A Cloud Native Terminal Setup</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -795,7 +795,7 @@
 <p><strong>Compliance and Security Scanning:</strong> Security tools and compliance scripts that rely on code search may miss important files if they’re not in the default branch.</p>]]>
     </summary>
     <title>Automating Searchable Branch Configuration in Azure DevOps Repos via REST API</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -889,7 +889,7 @@
 </ol>]]>
     </summary>
     <title>Building Voice Agents with Azure Communication Services Voice Live API and Azure AI Agent Service</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -923,7 +923,7 @@
 <p>The main challenge developers face is distinguishing between project metadata and actual TFVC repository structure. When calling the standard Projects API, you receive project information but not the folder structure within the TFVC repository itself.</p>]]>
     </summary>
     <title>Getting TFVC Repository Structure via Azure DevOps Server API</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -1000,7 +1000,7 @@
 <p>Lets check out how this was built and setup…</p>]]>
     </summary>
     <title>How We United 8 Developers Across Restricted Environments Using Azure VMs and Dev Containers</title>
-    <updated>2026-12-03T08:00:58.837Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -1054,7 +1054,7 @@
     style I fill:#fff3e0</pre>]]>
     </summary>
     <title>Custom Voices in Azure OpenAI Realtime with Azure Speech Services</title>
-    <updated>2026-12-03T08:00:58.837Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -1091,7 +1091,7 @@
 <p>The answer is <strong>yes, they come back</strong>, and <strong>no, you don’t have to write any code</strong>. Easy Auth handles it natively. This post walks through how, with HTTP traces captured byte-for-byte from a live deployment, all reproducible from the <a href="https://github.com/Ricky-G/azure-scenario-hub">Azure Scenario Hub</a>.</p>]]>
     </summary>
     <title>Preserving Custom Query String Parameters Through Azure App Service Easy Auth</title>
-    <updated>2026-12-03T08:00:58.837Z</updated>
+    <updated>2026-12-03T09:18:10.479Z</updated>
   </entry>
   <entry>
     <author>
@@ -1122,7 +1122,7 @@
 <p><img src="/Azure/Storage/Azurite/ignoring-azurite-files/azurite-files.png" alt="Azurite files"></p>]]>
     </summary>
     <title>Ignoring Azurite Files</title>
-    <updated>2026-12-03T08:00:58.836Z</updated>
+    <updated>2026-12-03T09:18:10.478Z</updated>
   </entry>
   <entry>
     <author>
@@ -1164,7 +1164,7 @@
     <title>
       <![CDATA[Extracting GZip & Tar Files Natively in .NET Without External Libraries]]>
     </title>
-    <updated>2026-12-03T08:00:58.881Z</updated>
+    <updated>2026-12-03T09:18:10.523Z</updated>
   </entry>
   <entry>
     <author>
@@ -1206,7 +1206,7 @@
 </ol>]]>
     </summary>
     <title>Unzipping and Shuffling GBs of Data Using Azure Functions</title>
-    <updated>2026-12-03T08:00:58.881Z</updated>
+    <updated>2026-12-03T09:18:10.523Z</updated>
   </entry>
   <entry>
     <author>
@@ -1236,7 +1236,7 @@
 <h2 id="Existing-Documentation-Limitations"><a href="#Existing-Documentation-Limitations" class="headerlink" title="Existing Documentation Limitations"></a>Existing Documentation Limitations</h2><p>While the existing documentation covers various aspects of Azure DevTest Labs, it lacks clear guidance on setting up policies with DevTest Labs in Bicep. This blog post aims to address that gap by providing a Bicep script for creating a DevTest Lab and applying policies to it. Shout out to my colleague <a href="https://www.linkedin.com/in/illian-yuan">Illian Y</a> for persisting and not giving up and finding a away around undocumented features and showing me.</p>]]>
     </summary>
     <title>Azure DevTest Labs Policies</title>
-    <updated>2026-12-03T08:00:58.881Z</updated>
+    <updated>2026-12-03T09:18:10.523Z</updated>
   </entry>
   <entry>
     <author>
@@ -1270,7 +1270,7 @@
 <h2 id="Ways-To-Change-Defaults"><a href="#Ways-To-Change-Defaults" class="headerlink" title="Ways To Change Defaults"></a>Ways To Change Defaults</h2><p>With that, here are a couple of quick ways to make sure your Logic App times out and terminates within the time frame you set. Lets say if we want our Logic App to run no more than 60 seconds at max then:</p>]]>
     </summary>
     <title>Azure Logic Apps Timeout</title>
-    <updated>2026-12-03T08:00:58.880Z</updated>
+    <updated>2026-12-03T09:18:10.523Z</updated>
   </entry>
   <entry>
     <author>
@@ -1307,7 +1307,7 @@
 <h2 id="Options-For-Running-Containers"><a href="#Options-For-Running-Containers" class="headerlink" title="Options For Running Containers"></a>Options For Running Containers</h2><p>So when it comes to running a container in Azure our main options are below<br><img src="/Azure/Container-Apps/create-a-multi-user-experience-for-single-threaded-applications-using-azure-container-apps/container-options.png" alt=" " title="Container Options"></p>]]>
     </summary>
     <title>Create A Multi User Experience For Single Threaded Applications Using Azure Container Apps</title>
-    <updated>2026-12-03T08:00:58.878Z</updated>
+    <updated>2026-12-03T09:18:10.520Z</updated>
   </entry>
   <entry>
     <author>
@@ -1349,7 +1349,7 @@
 <p>This post isn’t focused on the App Gateway itself, it’s more about how and what it can do as an ingress controller for AKS. <a href="https://docs.microsoft.com/en-us/azure/application-gateway/features">You can find out more about App Gateway and all abouts its features here</a></p>]]>
     </summary>
     <title>Application Gateway Ingress Controller For AKS</title>
-    <updated>2026-12-03T08:00:58.877Z</updated>
+    <updated>2026-12-03T09:18:10.519Z</updated>
   </entry>
   <entry>
     <author>
@@ -1386,7 +1386,7 @@
 <h2 id="Possible-Solutions"><a href="#Possible-Solutions" class="headerlink" title="Possible Solutions"></a>Possible Solutions</h2><p>There are two viable solutions here</p>]]>
     </summary>
     <title>Deploying To IP Restricted Azure Function Apps Using GitHub Actions</title>
-    <updated>2026-12-03T08:00:58.856Z</updated>
+    <updated>2026-12-03T09:18:10.498Z</updated>
   </entry>
   <entry>
     <author>
@@ -1423,7 +1423,7 @@
 <p><img src="/Azure/Function-Apps/Security/securing-azure-functions-and-logic-apps/apim-azure-functions-backend.png" alt=" " title="Sample Scenario"></p>]]>
     </summary>
     <title>Securing Azure Functions and Logic Apps</title>
-    <updated>2026-12-03T08:00:58.838Z</updated>
+    <updated>2026-12-03T09:18:10.480Z</updated>
   </entry>
   <entry>
     <author>
@@ -1456,6 +1456,6 @@
 </ul>]]>
     </summary>
     <title>Hello World 👋</title>
-    <updated>2026-12-03T08:00:58.836Z</updated>
+    <updated>2026-12-03T09:18:10.478Z</updated>
   </entry>
 </feed>
