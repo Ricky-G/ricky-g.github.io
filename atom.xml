@@ -14,7 +14,29 @@
   <title>
     <![CDATA[Building with AI & Azure]]>
   </title>
-  <updated>2026-12-03T03:45:24.093Z</updated>
+  <updated>2026-12-03T08:00:58.874Z</updated>
+  <entry>
+    <author>
+      <name>Ricky Gummadi</name>
+    </author>
+    <category term="GitHub" scheme="https://clouddev.blog/categories/GitHub/"/>
+    <category term="Copilot" scheme="https://clouddev.blog/categories/GitHub/Copilot/"/>
+    <category term="Security" scheme="https://clouddev.blog/tags/Security/"/>
+    <category term="GitHub" scheme="https://clouddev.blog/tags/GitHub/"/>
+    <category term="GitHub Copilot" scheme="https://clouddev.blog/tags/GitHub-Copilot/"/>
+    <category term="Agent Governance" scheme="https://clouddev.blog/tags/Agent-Governance/"/>
+    <category term="Claude Code" scheme="https://clouddev.blog/tags/Claude-Code/"/>
+    <category term="Agentic Engineering" scheme="https://clouddev.blog/tags/Agentic-Engineering/"/>
+    <content>
+      <![CDATA[<blockquote><p><strong>TL;DR</strong></p><p>Agents can now approve pull requests. Copilot code review approvals can count towards required approvals (GA since 28 October), and Anthropic’s Claude Approvals (beta since 23 November) approves against a policy file in the repository. Both are off until someone turns them on, and both can be limited to certain file paths.</p><p>Decide where an agent’s approval counts before someone decides for you. Let agents author and review everywhere, let their approval count only on low-risk paths, keep a person’s approval on everything sensitive with rulesets and code owners, merge by rules, and give every agent an identity you can trace. Then measure delivery before and after, not impressions.</p></blockquote><p>In a hurry? Jump to the <a href="#roles">five roles</a>, the <a href="#default">default ruleset</a> or <a href="#paths">path-scoped approvals</a>, then come back for attribution.</p><span id="more"></span><p>For most of this year, the agent question in code review was “should Copilot review our pull requests?” The answer was easy: yes, it’s a useful first pass, and a person still approves. That changed over the last three months. GitHub made Copilot’s approval count towards required approvals, and Anthropic released an agent whose main job is to approve. The question I now get from engineering leaders is the one in the title, usually followed by “and what will our auditors say?”</p><p>My answer is human-led, agent-operated. Agents do most of the work, including some approvals, and people stay accountable for anything that can hurt you. This post turns that into settings. It covers the roles an agent can play, the rules that keep a person’s signature where it matters, and how to scope agent approvals to paths. Then it shows how to make agent activity attributable and how to tell whether any of it helped.</p><p>The product details below were checked against GitHub’s documentation and changelog, the Copilot CLI and GitHub Agentic Workflows release notes, and Anthropic’s announcement and documentation on 3 December 2026.</p><h2 id="What-changed"><a href="#What-changed" class="headerlink" title="What changed"></a>What changed</h2><pre class="mermaid">flowchart TB    accTitle: How agents got the right to approve    accDescr: On 1 September 2026 Copilot code review gained the ability to approve pull requests in public preview. On 28 October 2026 Copilot approvals became generally available and can count towards merge requirements when enabled. On 23 November 2026 Anthropic released Claude Ship with Claude Approvals in beta. Between 24 and 27 November 2026, Copilot CLI 1.0.115 to 1.0.117 closed several permission gaps. From 1 December 2026 GitHub usage reports include a user ID column.    A["1 September 2026 · Copilot code review can approve<br/>public preview"]:::past    B["28 October 2026 · Copilot approvals GA<br/>can count towards required approvals"]:::past    C["23 November 2026 · Claude Ship with Claude Approvals<br/>beta"]:::past    D["24 to 27 November 2026 · Copilot CLI 1.0.115 to 1.0.117<br/>close permission gaps"]:::past    E["1 December 2026 · Usage reports add a user ID column"]:::now    F["2 December 2026 · Copilot CLI 1.0.119 is the current stable release"]:::now    A --> B --> C --> D --> E --> F    classDef past fill:#f3effa,stroke:#1d1d1f,color:#1d1d1f    classDef now fill:#d9efe5,stroke:#1e7a55,color:#0f3d2a</pre><p>The approval features arrived quickly. The identity and attribution plumbing that makes them auditable is still arriving.</p><h3 id="Copilot-code-review-approvals-GA-since-28-October"><a href="#Copilot-code-review-approvals-GA-since-28-October" class="headerlink" title="Copilot code review approvals, GA since 28 October"></a>Copilot code review approvals, GA since 28 October</h3><p>Every Copilot review now includes an assessment of whether the pull request is ready to approve, and if you allow it, Copilot can submit an approving review that counts towards your required approvals. It’s off by default, and it’s set in three places rather than in a ruleset:</p><ul><li>Enterprise: “Allow Copilot to approve pull requests”, which defaults to Disabled everywhere.</li><li>Organisation: “Count Copilot approvals toward merge requirements”, which can be set to Enabled everywhere, Let repositories decide, Enable for selected repositories or Disabled everywhere.</li><li>Repository: Settings &gt; Copilot &gt; Code review &gt; Auto-approval, with “Allow Copilot to approve pull requests”, “Allow Copilot approvals to count toward merge requirements” and a “File paths” list.</li></ul><p>A Copilot approval is dismissed when new commits are pushed. These settings aren’t available through the API, so you can’t audit their current state across hundreds of repositories the way you can audit rulesets. The audit log records only changes to them. Until you’ve decided, keep the organisation setting on Disabled everywhere or Enable for selected repositories. GitHub’s 28 October changelog also put Max into public preview: several independent review agents on models from different providers, reconciled by an aggregation agent. GitHub’s docs estimate it at about US$10 a review on average, before Actions minutes.</p><h3 id="Claude-Approvals-public-beta-since-23-November"><a href="#Claude-Approvals-public-beta-since-23-November" class="headerlink" title="Claude Approvals, public beta since 23 November"></a>Claude Approvals, public beta since 23 November</h3><p>It’s part of Anthropic’s Claude Ship, next to Code Review (GA) and PR Steward, which keeps a pull request green but is designed not to approve or merge. Claude Approvals reads a policy file, <code>.claude/approvals.yml</code>, from the repository root on the default branch. Its rules match paths and set a verdict: whether Claude approves, comments or blocks, and how many people (“seats”, from 0 to 16) must approve. The strictest verdict wins. The author can fill one seat, so <code>seats: 1</code> may need nobody else. It reports a check named “Claude Approvals”. Where the policy allows, it also posts an approving review as <code>claude[bot]</code>, or as <code>claude-approvals[bot]</code> on pull requests that <code>claude[bot]</code> opened once you’ve added the Claude Approvals GitHub App. GitHub can count that review as one required approval. Anthropic describes it as a smarter CODEOWNERS and recommends observe mode before you make the check required.</p><p>It’s for Claude Team and Enterprise plans, on github.com including GitHub Enterprise Cloud, and it isn’t available with zero data retention, the HIPAA configuration, customer-managed keys, or FERPA or Access Transparency settings. It starts as soon as a connected repository has a policy file on its default branch, so anyone who can merge that file can switch it on: put the file under code owner review.</p><p>Here’s the shape of a policy, sketched from Anthropic’s documentation. Check the schema before you use it:</p><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="number">1</span></span><br><span class="line"><span class="attr">mode:</span> <span class="string">observe</span></span><br><span class="line"><span class="attr">rules:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">purpose:</span> <span class="string">&quot;Documentation can merge on Claude&#x27;s approval after a clean review&quot;</span></span><br><span class="line">    <span class="attr">paths:</span> [<span class="string">&quot;docs/**&quot;</span>]</span><br><span class="line">    <span class="attr">advisory:</span> [<span class="string">claude/code_review</span>]</span><br><span class="line">    <span class="attr">verdict:</span></span><br><span class="line">      <span class="attr">claude:</span> <span class="string">comments</span></span><br><span class="line">      <span class="attr">seats:</span> <span class="number">1</span></span><br><span class="line">    <span class="attr">override:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">if:</span> <span class="string">&quot;claude/code_review = pass&quot;</span></span><br><span class="line">        <span class="attr">verdict:</span></span><br><span class="line">          <span class="attr">claude:</span> <span class="string">approves</span></span><br><span class="line">          <span class="attr">seats:</span> <span class="number">0</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">purpose:</span> <span class="string">&quot;Workflows, infrastructure and approval rules always need two people&quot;</span></span><br><span class="line">    <span class="attr">paths:</span> [<span class="string">&quot;.github/**&quot;</span>, <span class="string">&quot;infra/**&quot;</span>, <span class="string">&quot;**/.claude/**&quot;</span>]</span><br><span class="line">    <span class="attr">advisory:</span> [<span class="string">claude/code_review</span>]</span><br><span class="line">    <span class="attr">verdict:</span></span><br><span class="line">      <span class="attr">claude:</span> <span class="string">comments</span></span><br><span class="line">      <span class="attr">seats:</span> <span class="number">2</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">purpose:</span> <span class="string">&quot;Everything else needs a person&quot;</span></span><br><span class="line">    <span class="attr">paths:</span> [<span class="string">&quot;**&quot;</span>, <span class="string">&quot;!docs/**&quot;</span>, <span class="string">&quot;!.github/**&quot;</span>, <span class="string">&quot;!infra/**&quot;</span>]</span><br><span class="line">    <span class="attr">advisory:</span> [<span class="string">claude/code_review</span>]</span><br><span class="line">    <span class="attr">verdict:</span></span><br><span class="line">      <span class="attr">claude:</span> <span class="string">comments</span></span><br><span class="line">      <span class="attr">seats:</span> <span class="number">1</span></span><br></pre></td></tr></table></figure><p>In observe mode the check normally reports what it would have done without blocking anything, although model runs are still billed. Claude’s approval stands alone only on documentation, and only after its own review passes, because <code>approves</code> on its own starts no review. The last rule covers the other paths. Files no rule covers receive a neutral check result, so cover every changed path before you enforce a policy. The second rule asks for two seats so that someone besides the author has to approve, and every rule that contains a verdict can keep Code Review running through <code>advisory</code>.</p><p>Two details in Anthropic’s docs deserve attention. Some files are protected: the policy and classifier files, <code>REVIEW.md</code>, <code>CODEOWNERS</code>, <code>.gitmodules</code>, <code>.gitattributes</code>, symlinks and submodule pointers, and Claude never approves changes to <code>.gitattributes</code> files, symlinks or submodule pointers. Where a rule covers them, they normally need one person with write access, but that person can be the author, so add a rule of your own that needs a second person. And the docs are frank about the ways a pull request can merge with nobody but its author looking, or with nobody at all if a bot wrote it:</p><ul><li>the Claude Approvals check isn’t required</li><li>a rule has zero or one seats</li><li>a rule admits bots or a machine user, and machine users count as people by default</li><li><code>reuse</code> keeps approvals after a push</li><li>no rule covers a changed file</li><li>a classifier answer is steered by the pull request’s own text</li><li>auto-merge or a merge queue merges under a policy that asks for no person’s approval</li></ul><p>On cost, there’s no base charge, but classifiers are billed, and a policy that uses Claude’s review triggers a billed Code Review even in observe mode.</p><p><a id="roles"></a></p><h2 id="Five-roles-five-decisions"><a href="#Five-roles-five-decisions" class="headerlink" title="Five roles, five decisions"></a>Five roles, five decisions</h2><p><img src="/GitHub/Copilot/should-an-agent-approve-a-pull-request-human-led-agentic-sdlc-on-github/five-roles-in-a-change.png" alt="Five cards on a production line. Author: agent or person. Reviewer: agents and people. Approver: a person on sensitive paths. Merger: the rules decide. Releaser: a person owns it"></p><p>“Should an agent approve?” is really five questions. Agents can hold most of these roles. The approver and the releaser are where accountability sits.</p><ul><li>Author: agents can author anywhere a person can, as long as their pull requests go through the same rules. (Copilot cloud agent is the new name for Copilot coding agent.)</li><li>Reviewer: agents make good first reviewers and should review everything. Their comments are advice, and it’s fine for two agents to review the same change.</li><li>Approver: the approval is the accountable act. Someone is saying this change is fit to merge. An agent’s approval can count where a wrong merge is cheap to spot and undo. A person approves everything else.</li><li>Merger: merging should follow rules, not judgement. Use required checks, required approvals and, where volume justifies it, a merge queue. GitHub’s Agent Merge watches a pull request and fixes what blocks it, but it does not replace merge requirements or turn on auto-merge.</li><li>Releaser: production releases need a person. Use deployment environments with required reviewers, and turn on Prevent self-review so the person who triggered a deployment can’t approve it.</li></ul><p>GitHub already enforces part of this split for its own agent. The person who asks Copilot cloud agent to create a pull request can’t approve it. The agent can’t mark its pull requests ready for review, approve them or merge them. And GitHub Actions workflows on its pull requests wait until someone with write access selects “Approve and run workflows”, unless you’ve configured them to run automatically.</p><pre class="mermaid">sequenceDiagram    accTitle: One agent writes, another reviews, a code owner approves    accDescr: A developer assigns an issue to Copilot cloud agent. The agent opens a pull request authored by Copilot with the developer as co-author, and its workflows wait for someone with write access to approve the run. Copilot code review reviews it and the agent pushes fixes, and the ruleset dismisses any earlier approvals as stale. A code owner approves the latest push. The ruleset checks that required checks have passed and approvals are current, and the merge queue merges the change. The developer who asked for the change can't approve it.    autonumber    actor Dev as Developer    participant CA as Copilot cloud agent    participant PR as Pull request    participant CR as Copilot code review    actor CO as Code owner    participant RS as Ruleset and merge queue    Dev->>CA: Assign the issue    CA->>PR: Open, authored by Copilot, developer as co-author    Note over PR: Workflows wait for Approve and run workflows    CR->>PR: Review comments and a readiness assessment    CA->>PR: Push fixes    Note over PR: Stale approvals are dismissed    CO->>PR: Approve the latest push    Note over Dev: The requester can't approve this pull request    RS->>PR: Checks pass, approvals current, merge</pre><p>Two agents and two people, and only the code owner’s approval counts for the code-owned path.</p><p><a id="default"></a></p><h2 id="The-default-ruleset-I’d-start-from"><a href="#The-default-ruleset-I’d-start-from" class="headerlink" title="The default ruleset I’d start from"></a>The default ruleset I’d start from</h2><p>For repositories where agents write code, this is the baseline I’d apply before anyone turns on agent approvals. Apply it as a ruleset on the default branch and release branches, at organisation level where you can:</p><ol><li>Require a pull request before merging, with:<ul><li>required approvals set to 1, or 2 for high-risk repositories (with Claude Approvals, Anthropic advises keeping this at 1 and asking for extra people through seats)</li><li>“Dismiss stale pull request approvals when new commits are pushed”</li><li>“Require review from Code Owners”</li><li>“Require approval of the most recent reviewable push”</li><li>“Require conversation resolution before merging”</li></ul></li><li>Leave the extra approval for unattributed Copilot pull requests on. This rule, still in public preview, adds one more required approval when Copilot opens a pull request that isn’t attributed to a person, for example one started in a shared Slack or Teams channel or group thread. It’s on by default in rulesets and always applies under classic branch protection. It does nothing when zero approvals are required, so never set zero.</li><li>Require status checks for tests, code scanning and, once you’ve watched it in observe mode, the Claude Approvals check. Set that check’s source to the Claude app, or GitHub will accept any check with the same name.</li><li>Use code owners for sensitive paths: <code>.github/</code>, infrastructure, authentication code, <code>CODEOWNERS</code> itself, and every agent instruction and policy file. Rulesets also have a required reviewers rule that names up to 15 teams for file patterns, if you’d rather not maintain CODEOWNERS for this.</li><li>Keep workflow approval for agent pull requests, so Actions don’t run on an agent’s changes until someone with write access approves the run.</li><li>Merge through rules. A merge queue or auto-merge should run only after everything above passes.</li><li>Protect releases with environment required reviewers and Prevent self-review. In private repositories, environment required reviewers need GitHub Enterprise.</li></ol><pre class="mermaid">flowchart TB    accTitle: Does this pull request need a person, an agent or both?    accDescr: When a pull request is opened, first check whether every changed file is on the low-risk list. If so, an agent's approval can count, through Copilot's File paths setting or a Claude Approvals rule. If not, check whether it touches a code-owned path. If it does, a code owner, a person or team with write access, must approve. If it doesn't, one person approves and agents review. In every case, if Copilot opened it without a person attributed, one extra approval is required. A new push dismisses stale approvals and the latest push needs approval from someone other than the person who pushed it. Then required checks must pass before the merge queue merges it.    S["Pull request opened"]:::start    Q1{"Every changed file<br/>on the low-risk list?"}:::ask    A1["An agent's approval can count<br/>Copilot File paths or a Claude rule"]:::agent    Q2{"Touches a<br/>code-owned path?"}:::ask    A2["A code owner approves<br/>a person or team with write access"]:::person    A3["One person approves<br/>agents review"]:::person    X["Opened by Copilot with no person attributed?<br/>one extra approval"]:::rule    P["New push dismisses stale approvals<br/>latest push approved by someone else"]:::rule    M["Required checks pass · merge queue"]:::start    S --> Q1    Q1 -- "yes" --> A1    Q1 -- "no" --> Q2    Q2 -- "yes" --> A2    Q2 -- "no" --> A3    A1 --> X    A2 --> X    A3 --> X    X --> P --> M    classDef start fill:#f3effa,stroke:#1d1d1f,color:#1d1d1f    classDef ask fill:#fbefd0,stroke:#e9b22e,color:#5a4307    classDef agent fill:#fbe0da,stroke:#e8553e,color:#6e2116    classDef person fill:#d9efe5,stroke:#1e7a55,color:#0f3d2a    classDef rule fill:#ffffff,stroke:#1d1d1f,color:#1d1d1f</pre><p>The path decides who signs. Agents can sign only when every file in the change is on the low-risk list. Everything else gets a person, and the attribution and stale-approval rules apply to all of them.</p><p>GitHub defines code owners as people or teams with write access to the repository. Copilot is not a CODEOWNERS principal, so keep required code owner review as a separate backstop and prove the complete ruleset with a test pull request before you rely on it.</p><p><a id="paths"></a></p><h2 id="Path-scoped-agent-approvals"><a href="#Path-scoped-agent-approvals" class="headerlink" title="Path-scoped agent approvals"></a>Path-scoped agent approvals</h2><p>Both vendors let you scope an agent’s approval to paths, and that’s the setting that makes agent approvals safe enough to try.</p><ul><li>Copilot’s File paths list is an allow list on the repository’s Auto-approval settings: one glob per line, up to 15. A Copilot approval counts towards merge requirements only when every changed file matches. Leave it blank and it applies to every path, so if you allow Copilot approvals to count, never leave it blank.</li><li>Claude Approvals rules match paths with globs and <code>!</code> exclusions. The strictest matching verdict wins, and protected files covered by a rule need a person with write access.</li><li>Rulesets and code owners are the backstop for both. A code owner rule or a required reviewers rule on a sensitive path still asks for a code owner or a named team, whatever the agent thinks. “Restrict file paths” is a different control that blocks pushes touching those paths.</li></ul><p><img src="/GitHub/Copilot/should-an-agent-approve-a-pull-request-human-led-agentic-sdlc-on-github/where-an-agent-approval-counts.png" alt="Three bands. Low risk, docs: agent approval can count. Everyday code, src: agent reviews, a person approves. High risk, .github and infra: people only"></p><p>Start with documentation, keep everyday code with people for now, and keep workflows, infrastructure and ownership files with people for good.</p><p>There’s one trap worth spelling out. Since July, Copilot code review reads custom instructions, agent instructions and agent skills from the pull request’s head branch, not the base branch, and it also reads <code>REVIEW.md</code>, <code>CLAUDE.md</code> and <code>GEMINI.md</code>. That’s handy for testing new instructions, but it means a pull request can change the instructions its own reviewer reads. If Copilot’s approval counts and your File paths list includes something like <code>**/*.md</code>, a change to <code>AGENTS.md</code> or <code>.github/copilot-instructions.md</code> could be approved under instructions it rewrote itself. Keep instruction files out of the File paths list, put them under code owner review, and prefer narrow globs such as <code>docs/**</code>. Claude Approvals takes the opposite approach: it reads its policy from the default branch and treats its policy files as protected.</p><p>A quieter version of the same trap: GitHub accepts a CODEOWNERS file in <code>.github/</code>, the repository root or <code>docs/</code>. If yours sits in <code>docs/</code> and nobody owns it, a <code>docs/**</code> entry in Copilot’s File paths list lets an agent’s approval count on a change to the file that decides who your code owners are. Keep it in <code>.github/</code> and give it an owner, which is the setup GitHub’s docs call the most secure.</p><h2 id="Identity-and-attribution"><a href="#Identity-and-attribution" class="headerlink" title="Identity and attribution"></a>Identity and attribution</h2><p>An approval is only useful to an auditor if you can tell who, or what, gave it. GitHub’s attribution story for agents has improved a lot this year, but it isn’t finished.</p><ul><li>Commits: Copilot cloud agent’s commits are authored by Copilot, co-authored by the person who asked, signed so GitHub shows them as Verified, and linked to the session log. Session logs and audit log events are available to admins.</li><li>Pull requests: pull requests started in a shared Slack or Teams channel or group thread are opened under the Copilot app identity, which is what triggers the extra-approval rule above. From a direct message, Copilot acts as you. Since 6 November, pull request descriptions from @GitHub name the person who asked. Shared automations are attributed to Copilot and need an extra review. Personal automations are attributed to the person who created them, who then can’t approve those pull requests.</li><li>Reviews: since 6 November the API exposes attribution fields for Copilot reviews. GitHub’s docs also say code review usage on cloud agent pull requests is attributed to the human co-author first, or billed straight to the organisation if the co-author can’t be billed. Claude’s approvals come from <code>claude[bot]</code> or <code>claude-approvals[bot]</code>, which makes them easy to filter.</li><li>Usage: since 1 December, GitHub’s detailed usage report, AI usage report and premium request usage report, including REST exports, include a <code>user_id</code> column next to the username. It’s the ID of the account that generated the usage, bots included, so it survives renames and deleted accounts and joins cleanly to audit log events. The summarised report doesn’t change. Columns after it shift right, so read columns by header in any script.</li><li>Audit log: for Copilot, the enterprise audit log marks agent actions with <code>actor_is_agent</code>, links those from an agent session to an <code>agent_session_id</code> and names the <code>user</code> who started the agent. Enterprise owners can filter on <code>actor:Copilot</code> for the last 180 days.</li><li>Sessions: for enterprises on GitHub Enterprise Cloud with Enterprise Managed Users, Copilot agent sessions, including prompts, responses and tool calls, can be streamed to Microsoft Agent 365. That extends the Agent 365 view of coding agents covered in <a href="/AI/Agent-Governance/agent-sprawl-in-microsoft-365-owners-blueprints-and-defender-blocking-before-23-december/" title="Agent Sprawl in Microsoft 365: Owners, Blueprints and Defender Blocking Before 23 December">my agent sprawl post</a>.</li></ul><pre class="mermaid">flowchart TB    accTitle: Tracing an agent's change from identity to evidence    accDescr: Copilot cloud agent produces a signed commit authored by Copilot, with the requesting person as co-author. The commit belongs to a pull request that names the requester, as a reviewer or, when started from Slack or Teams, in its description. Reviews and approvals carry the reviewer's identity, such as Copilot or claude[bot], with attribution fields in the API. Usage reports include a user ID from 1 December, and the enterprise audit log marks agent actions with actor_is_agent, an agent session ID and the user who started the agent. All of these are joined in the SIEM by user ID and pull request.    I["Copilot cloud agent"]:::agent    C["Commit<br/>Copilot author, requester co-author, signed"]:::step    P["Pull request<br/>requester named"]:::step    R["Review and approval<br/>Copilot or claude[bot], API attribution fields"]:::step    U["Usage report row<br/>user_id from 1 December"]:::evidence    A["Audit log and session logs<br/>actor_is_agent, agent_session_id, user"]:::evidence    S["SIEM<br/>joined by user ID and pull request"]:::person    I --> C --> P --> R    R --> U --> S    R --> A --> S    classDef agent fill:#fbe0da,stroke:#e8553e,color:#6e2116    classDef step fill:#f3effa,stroke:#1d1d1f,color:#1d1d1f    classDef evidence fill:#fbefd0,stroke:#e9b22e,color:#5a4307    classDef person fill:#d9efe5,stroke:#1e7a55,color:#0f3d2a</pre><p>Every approval should lead back to a name. The chain from agent to evidence now exists end to end, as long as you collect the usage reports and audit log in one place.</p><p>The gap is everything that isn’t Copilot. Claude’s actions show up under <code>claude[bot]</code>, <code>claude-approvals[bot]</code> and, for commits from Claude’s cloud sessions, the <code>claude</code> user account, so for those you still join on those identities and the pull request. Stream the audit log to your SIEM, keep the usage reports, and write the joins down before an auditor asks.</p><h2 id="Hardening-the-agent-itself"><a href="#Hardening-the-agent-itself" class="headerlink" title="Hardening the agent itself"></a>Hardening the agent itself</h2><p>Approval rules assume the agent behaves within its permissions. Late November’s releases are a reminder to check that assumption, because several fixes closed gaps that failed open.</p><h3 id="Copilot-CLI-1-0-115"><a href="#Copilot-CLI-1-0-115" class="headerlink" title="Copilot CLI 1.0.115"></a>Copilot CLI 1.0.115</h3><ul><li>An empty <code>--available-tools</code> list now gives the model no tools. Before, it gave the model all of them, the classic fail-open default.</li><li>Assisted Permissions now asks for confirmation before detected SSH login-key installs, deploy-key registrations and changes to live authorisation files such as sudoers.</li><li>Agent Client Protocol (ACP) clients respect <code>permissions.disableBypassPermissionsMode</code> when turning on Autopilot or allow-all.</li><li>Read-only tools from third-party MCP servers now follow your permission rules.</li></ul><h3 id="Copilot-CLI-1-0-117"><a href="#Copilot-CLI-1-0-117" class="headerlink" title="Copilot CLI 1.0.117"></a>Copilot CLI 1.0.117</h3><ul><li>Approving an MCP server’s tools no longer also approves built-in requests, such as shell commands or memory stores, whose permission type matches the server’s name.</li><li><code>--trust-folder</code> used from a subdirectory no longer runs the repository root’s hooks when <code>--add-dir</code> names a folder in the same repository.</li><li>Repository settings files stay read-only in writable worktrees on macOS and Linux.</li></ul><p>Version 1.0.119, released on 2 December, is the current stable release. I would still treat 1.0.117 as the minimum security floor because it contains the latest of the permission and trust fixes above. My <a href="/GitHub/Copilot/github-copilot-harness-security-patch-pin-and-govern-your-coding-agents/" title="GitHub Copilot Harness Security: Patch, Pin and Govern Your Coding Agents">harness security post</a> explains how to enforce one.</p><h3 id="GitHub-Agentic-Workflows"><a href="#GitHub-Agentic-Workflows" class="headerlink" title="GitHub Agentic Workflows"></a>GitHub Agentic Workflows</h3><p>Version 1.4.0, a pre-release published on 23 November, makes safe-output authorisation fail closed, so an action is denied unless it’s authorised. By default it also stops the merge safe output from merging changes that touch protected files and narrows <code>pull_request_target</code> to same-repository pull requests, though both can be loosened. Version 1.4.5, released on 1 December, is the latest pre-release. The latest stable remains 1.2.2 from 10 November. Test the pre-release, but do not make it your production baseline yet.</p><h3 id="GitHub-MCP-Server-2-3-0"><a href="#GitHub-MCP-Server-2-3-0" class="headerlink" title="GitHub MCP Server 2.3.0"></a>GitHub MCP Server 2.3.0</h3><p>Released on 24 November, version 2.3.0 added write tools that can dismiss or reopen Dependabot and code scanning alerts and resolve secret scanning alerts. Enable only the security toolsets and actions you need. Dismissing an alert is an approval by another name, so treat the token scope and alert scope as the control boundary.</p><h2 id="Measuring-it"><a href="#Measuring-it" class="headerlink" title="Measuring it"></a>Measuring it</h2><p>Agent approvals are worth having only if they make delivery faster without making it worse. You can’t tell that without a baseline, so take one before you turn anything on.</p><ul><li>Delivery: DORA defines five measures. They are change lead time, deployment frequency, change fail rate, failed deployment recovery time and deployment rework rate. GitHub’s Engineering System Success Playbook groups 12 metrics into four zones: quality, velocity, developer happiness and business outcomes. They include pull requests merged per developer and AI leverage, and GitHub Well-Architected uses the same 12.</li><li>Pull requests: Copilot usage metrics include a pull request lifecycle category, with pull request creation and merge counts, time to merge and review activity, available through dashboards, the API and exports. GitHub is explicit that these show associations, not causation.</li><li>Reviews: Repository insights, from 17 November, show how many Copilot review comments and high-severity comments were addressed, how many pull requests had no later human change request, and how many merged pull requests had no Copilot review. They need the Copilot usage metrics policy turned on.</li><li>Agent approvals specifically: track the share of merges approved only by an agent, by path, and the reverts and incidents that trace back to them. If agent-approved documentation merges start causing rework, you’ll see it before it reaches code.</li></ul><h2 id="My-take"><a href="#My-take" class="headerlink" title="My take"></a>My take</h2><p><img src="/GitHub/Copilot/should-an-agent-approve-a-pull-request-human-led-agentic-sdlc-on-github/human-led-agent-operated.png" alt="Human-led, agent-operated: people in charge at the centre, joined to identity (one identity per agent), rulesets (approvals that count), approvals (people sign sensitive paths), permissions (fail closed) and metrics (baseline before and after)"></p><p>Five controls around one principle: agents do the work, people stay accountable for it.</p><p>Should an agent approve a pull request? Yes, on paths where a wrong merge is cheap to spot and undo, and no, not yet, everywhere else. The approval is where accountability lives, and accountability needs someone who can be asked why.</p><p>That isn’t a vote against agents. Agents writing and reviewing every change, with a person signing only what matters, is a big shift in where people spend their time, and it’s the shift most teams actually want. What I’d avoid is letting approval rights spread by default: a blank File paths list, a Claude rule with no seats on <code>src/**</code>, or a ruleset with zero required approvals.</p><p>Earn it path by path. Start with documentation, watch Claude Approvals in observe mode, check the reverts and incident data each month, and widen the list only when the numbers back it.</p><p>Don’t let the approver read instructions the author can change. That’s the head-branch trap above, and it’s the agent version of letting someone edit the policy they’re being checked against.</p><p>And for the auditors: separation of duties still holds if the person who asked for a change can’t approve it, a person approves every sensitive path, and every approval leads back to an identity. GitHub has given you the settings for all three, and Anthropic most of them: Claude’s <code>!pr/authors</code> doesn’t exclude someone who only asked Claude to open the pull request. Turning them on is still your job.</p><h2 id="Key-Takeaways"><a href="#Key-Takeaways" class="headerlink" title="Key Takeaways"></a>Key Takeaways</h2><ul><li>Copilot approvals: if they count towards merge requirements anywhere, set a File paths list. Blank means every path.</li><li>Rulesets: dismiss stale approvals, require code owner review, require approval of the most recent push, and keep the extra approval for unattributed Copilot pull requests on.</li><li>Code owners: cover workflows, infrastructure, <code>CODEOWNERS</code> itself, and every agent instruction and policy file, because Copilot reads instructions from the head branch.</li><li>Claude Approvals: start in observe mode, cover every path with a rule, ask for two seats where you need a second person, avoid rules with no seats outside low-risk paths, and require the check only after you’ve watched it.</li><li>Agent versions: run Copilot CLI 1.0.117 or later. The current stable release is 1.0.119. Treat GitHub Agentic Workflows’ fail-closed safe outputs as pre-release until a stable version includes them.</li><li>Baseline: take delivery measurements before agent approvals go live, so you can show what they changed.</li></ul><h2 id="Related-posts"><a href="#Related-posts" class="headerlink" title="Related posts"></a>Related posts</h2><ul><li><a href="/GitHub/Copilot/github-copilot-harness-security-patch-pin-and-govern-your-coding-agents/" title="GitHub Copilot Harness Security: Patch, Pin and Govern Your Coding Agents">GitHub Copilot Harness Security: Patch, Pin and Govern Your Coding Agents</a>: version floors and managed settings for coding agents.</li><li><a href="https://clouddev.blog/GitHub/Copilot/github-copilot-agents-part-2-harnesses-the-agent-host-cloud-sandboxes-and-ai-credits-explained/">GitHub Copilot CLI vs Local vs Cloud: Agents Explained (2026)</a>: harnesses, cloud sandboxes and where agents run.</li><li><a href="https://clouddev.blog/AI/AI-Engineering/agents-md-vs-copilot-instructions-vs-cursor-rules-vs-claude-md-which-ai-context-file-to-use-and-when-2026/">AGENTS.md vs Copilot Instructions vs Cursor Rules vs CLAUDE.md: Which AI Context File to Use, and When (2026)</a>: the instruction files your reviewer now reads from the head branch.</li><li><a href="/AI/Agent-Governance/who-decides-which-mcp-tools-an-agent-can-call-registry-gateway-identity-and-network-after-ignite/" title="Who Decides Which MCP Tools an Agent Can Call? Registry, Gateway, Identity and Network After Ignite">Who Decides Which MCP Tools an Agent Can Call? Registry, Gateway, Identity and Network After Ignite</a>: who decides which MCP tools agents can call, coding agents included.</li><li><a href="/AI/Agent-Governance/agent-sprawl-in-microsoft-365-owners-blueprints-and-defender-blocking-before-23-december/" title="Agent Sprawl in Microsoft 365: Owners, Blueprints and Defender Blocking Before 23 December">Agent Sprawl in Microsoft 365: Owners, Blueprints and Defender Blocking Before 23 December</a>: owners, sponsors and retirement across the agent estate.</li></ul><h2 id="References"><a href="#References" class="headerlink" title="References"></a>References</h2><ul><li>GitHub Docs, <a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review">GitHub Copilot code review</a> and <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review">Configuring code review by GitHub Copilot</a></li><li>GitHub Changelog, <a href="https://github.blog/changelog/2026-09-01-copilot-code-review-can-now-approve-pull-requests/">Copilot code review can now approve pull requests</a>, 1 September 2026, and <a href="https://github.blog/changelog/2026-10-28-copilot-code-review-merge-with-confidence-with-max-and-approvals/">Copilot approvals are generally available</a>, 28 October 2026</li><li>GitHub Changelog, <a href="https://github.blog/changelog/2026-07-17-copilot-code-review-customization-and-configurability-improvements/">Copilot code review customization and configurability improvements</a>, 17 July 2026, and <a href="https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/">Copilot code review API management and review overview updates</a>, 6 November 2026</li><li>GitHub Docs, <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">Available rules for rulesets</a>, <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">About code owners</a> and <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">Deployments and environments</a></li><li>GitHub Docs, <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations">Risks and mitigations for GitHub Copilot cloud agent</a>, <a href="https://docs.github.com/en/copilot/reference/enterprise-administrators/agentic-audit-log-events">Audit log events for agents</a> and <a href="https://docs.github.com/en/copilot/how-tos/copilot-integrations/integrate-cloud-agent-with-slack">Integrating Copilot cloud agent with Slack</a></li><li>GitHub Changelog, <a href="https://github.blog/changelog/2026-11-17-track-copilot-code-review-outcomes-in-repository-insights/">Track Copilot code review outcomes in Repository insights</a>, 17 November 2026, and <a href="https://github.blog/changelog/2026-12-02-usage-reports-now-include-a-user-id-column/">Usage reports now include a user ID column</a>, 2 December 2026</li><li>GitHub Changelog, <a href="https://github.blog/changelog/2026-11-17-monitor-github-copilot-activity-through-microsoft-agent-365/">Monitor GitHub Copilot activity through Microsoft Agent 365</a>, 17 November 2026</li><li>Anthropic, <a href="https://claude.com/resources/articles/introducing-claude-ship">Introducing Claude Ship</a>, 23 November 2026, plus Claude Code docs for <a href="https://code.claude.com/docs/en/approvals">Approvals</a>, the <a href="https://code.claude.com/docs/en/approvals-policy">policy file</a>, <a href="https://code.claude.com/docs/en/approvals-github-rules">GitHub rules</a> and <a href="https://code.claude.com/docs/en/approvals-setup">setup</a></li><li>GitHub, Copilot CLI releases <a href="https://github.com/github/copilot-cli/releases/tag/v1.0.115">1.0.115</a>, <a href="https://github.com/github/copilot-cli/releases/tag/v1.0.117">1.0.117</a> and <a href="https://github.com/github/copilot-cli/releases/tag/v1.0.119">1.0.119</a></li><li>GitHub, <a href="https://github.com/github/gh-aw/releases/tag/v1.4.0">GitHub Agentic Workflows v1.4.0</a>, 23 November 2026, and the <a href="https://github.com/github/gh-aw/releases">release list</a>, checked 3 December 2026</li><li>GitHub, <a href="https://github.com/github/github-mcp-server/releases/tag/v2.3.0">GitHub MCP Server 2.3.0</a>, 24 November 2026</li><li>DORA, <a href="https://dora.dev/guides/dora-metrics/">Software delivery performance metrics</a>; GitHub, <a href="https://assets.ctfassets.net/wfutmusr1t3h/us6AUuwawrtNGTlwlT9Ac/f0fce86712054fc87f10db28b20f303b/GitHub-ESSP.pdf">Engineering System Success Playbook</a> and <a href="https://learn.github.com/well-architected/productivity/recommendations/engineering-system-metrics">Engineering system metrics</a></li></ul><h2 id="Image-Credits"><a href="#Image-Credits" class="headerlink" title="Image Credits"></a>Image Credits</h2><ul><li>Cover image generated by Copilot</li></ul>]]>
+    </content>
+    <id>https://clouddev.blog/GitHub/Copilot/should-an-agent-approve-a-pull-request-human-led-agentic-sdlc-on-github/</id>
+    <link href="https://clouddev.blog/GitHub/Copilot/should-an-agent-approve-a-pull-request-human-led-agentic-sdlc-on-github/"/>
+    <published>2026-12-03T19:30:00.000Z</published>
+    <summary>Copilot and Claude can now approve pull requests. Scope where approvals count, keep people on sensitive paths, make activity attributable and measure delivery.</summary>
+    <title>Should an Agent Approve a Pull Request? Human-Led Agentic SDLC on GitHub</title>
+    <updated>2026-12-03T08:00:58.874Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Ricky Gummadi</name>
@@ -35,7 +57,7 @@
     <published>2026-12-01T19:30:00.000Z</published>
     <summary>Read 429s by cause across API Management, Azure AI Gateway and Foundry, with retry, ownership and chargeback rules that keep one meter for the bill.</summary>
     <title>Not Every 429 Is a Rate Limit: Token Budgets Across Azure AI Gateway, API Management and Foundry</title>
-    <updated>2026-12-03T03:45:24.093Z</updated>
+    <updated>2026-12-03T08:00:58.871Z</updated>
   </entry>
   <entry>
     <author>
@@ -57,7 +79,7 @@
     <published>2026-11-29T19:30:00.000Z</published>
     <summary>Blocking settings from Defender's original Copilot Studio onboarding don't migrate on 23 December. Re-create the rules this week, then clean up the agent estate: inventory, owners and sponsors, blueprints and access packages, who builds versus who uses, and retirement.</summary>
     <title>Agent Sprawl in Microsoft 365: Owners, Blueprints and Defender Blocking Before 23 December</title>
-    <updated>2026-12-03T03:45:24.090Z</updated>
+    <updated>2026-12-03T08:00:58.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -81,7 +103,7 @@
     <published>2026-11-26T19:30:00.000Z</published>
     <summary>Assign each MCP tool decision to an owner, from registry and gateway to Entra, network and runtime controls, and build a default deny baseline for Azure agents.</summary>
     <title>Who Decides Which MCP Tools an Agent Can Call? Registry, Gateway, Identity and Network After Ignite</title>
-    <updated>2026-12-03T03:45:24.082Z</updated>
+    <updated>2026-12-03T08:00:58.862Z</updated>
   </entry>
   <entry>
     <author>
@@ -104,7 +126,7 @@
     <published>2026-11-24T19:30:00.000Z</published>
     <summary>The Mastra npm compromise showed what a dependency can reach at install time. Learn how to respond and harden agent builds on GitHub Actions and Azure DevOps.</summary>
     <title>Your Agent SDK Carried the Payload: Hardening Agent Build Pipelines After the Mastra npm Compromise</title>
-    <updated>2026-12-03T03:45:24.079Z</updated>
+    <updated>2026-12-03T08:00:58.860Z</updated>
   </entry>
   <entry>
     <author>
@@ -127,7 +149,7 @@
     <published>2026-11-22T19:30:00.000Z</published>
     <summary>Compare three ways to run Azure AI Gateway alongside API Management, with practical guidance on New Zealand residency, MCP governance, ownership and tracing.</summary>
     <title>Azure AI Gateway Is GA: When to Use It, When to Keep APIM, and Who Should Own It</title>
-    <updated>2026-12-03T03:45:24.074Z</updated>
+    <updated>2026-12-03T08:00:58.857Z</updated>
   </entry>
   <entry>
     <author>
@@ -151,7 +173,7 @@
     <published>2026-11-19T19:30:00.000Z</published>
     <summary>Contain AI agents on Azure with model intake checks, least-privilege identities, restricted egress and tested stop buttons for inference, identity and infrastructure.</summary>
     <title>AI Agent Containment on Azure: Stop Buttons, Identity and Network Controls</title>
-    <updated>2026-12-03T03:45:24.074Z</updated>
+    <updated>2026-12-03T08:00:58.857Z</updated>
   </entry>
   <entry>
     <author>
@@ -175,7 +197,7 @@
     <published>2026-11-17T19:30:00.000Z</published>
     <summary>Learn how Copilot Studio bring your own model connects to Microsoft Foundry, what it governs, and why resource isolation matters for API keys.</summary>
     <title>Copilot Studio Bring Your Own Model: Microsoft Foundry Governance and Security</title>
-    <updated>2026-12-03T03:45:24.073Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -199,7 +221,7 @@
     <published>2026-11-15T19:30:00.000Z</published>
     <summary>Secure GitHub Copilot coding agents with a practical baseline for VS Code, MCP, sandbox policies and Git, following November 2026 security updates.</summary>
     <title>GitHub Copilot Harness Security: Patch, Pin and Govern Your Coding Agents</title>
-    <updated>2026-12-03T03:45:24.073Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -227,7 +249,7 @@
     <published>2026-11-09T08:00:00.000Z</published>
     <summary>Microsoft saw an AI agent move from a GitHub secret search to Key Vault data theft in five minutes. Learn how keyless Azure AI reduces the risk.</summary>
     <title>AI Agents Exploit Leaked Keys in Minutes: Go Keyless on Azure</title>
-    <updated>2026-12-03T03:45:24.073Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -251,7 +273,7 @@
     <published>2026-11-02T20:00:00.000Z</published>
     <summary>Compare GitHub Copilot CLI, Local and cloud agents in 2026. Learn where the Copilot SDK fits, how sessions run, and what sub-agents and AI Credits cost.</summary>
     <title>GitHub Copilot CLI vs Local vs Cloud: Agents Explained (2026)</title>
-    <updated>2026-12-03T03:45:24.072Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -271,7 +293,7 @@
     <published>2026-10-29T20:00:00.000Z</published>
     <summary>Play SHIP IT, a 3D browser game that turns every GitHub Universe 2026 announcement into an interactive arcade mission. No download or sign-in required.</summary>
     <title>Play SHIP IT: The GitHub Universe 2026 Announcements Game</title>
-    <updated>2026-12-03T03:45:24.073Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -320,7 +342,7 @@
     <published>2026-06-25T12:00:00.000Z</published>
     <summary>A practical guide to AGENTS.md, Copilot instructions, Cursor rules, CLAUDE.md, GEMINI.md and skills. Choose the right context file, understand precedence, and see what the research says.</summary>
     <title>AGENTS.md vs Copilot Instructions vs Cursor Rules vs CLAUDE.md: Which AI Context File to Use, and When (2026)</title>
-    <updated>2026-12-03T03:45:24.054Z</updated>
+    <updated>2026-12-03T08:00:58.840Z</updated>
   </entry>
   <entry>
     <author>
@@ -372,7 +394,7 @@
 </blockquote>]]>
     </summary>
     <title>AI Engineering Coach: Measure How You Actually Code with AI</title>
-    <updated>2026-12-03T03:45:24.054Z</updated>
+    <updated>2026-12-03T08:00:58.840Z</updated>
   </entry>
   <entry>
     <author>
@@ -435,7 +457,7 @@
 </blockquote>]]>
     </summary>
     <title>Governance for AI Agents (Part 1): The Gap, the OWASP Agentic Top 10, and Where AGT Fits</title>
-    <updated>2026-12-03T03:45:24.054Z</updated>
+    <updated>2026-12-03T08:00:58.840Z</updated>
   </entry>
   <entry>
     <author>
@@ -494,7 +516,7 @@
     B_BEN --> Func</pre>]]>
     </summary>
     <title>APIM Backend Fan-out: Shared Backend + rewrite-uri vs One Backend Per API (A Real Benchmark)</title>
-    <updated>2026-12-03T03:45:24.054Z</updated>
+    <updated>2026-12-03T08:00:58.840Z</updated>
   </entry>
   <entry>
     <author>
@@ -533,7 +555,7 @@
     GW -->|"Unique IP per NS"| EXT["External Services"]</pre>]]>
     </summary>
     <title>AKS Static Egress Gateway: Per-Namespace Static Egress IPs</title>
-    <updated>2026-12-03T03:45:24.054Z</updated>
+    <updated>2026-12-03T08:00:58.840Z</updated>
   </entry>
   <entry>
     <author>
@@ -554,7 +576,7 @@
     <published>2026-01-09T11:00:00.000Z</published>
     <summary>A January 2026 snapshot of GitHub Copilot agent workflows, with November update notes and a link to Part 2 covering harnesses, cloud sandboxes and AI Credits.</summary>
     <title>The Four Types of GitHub Copilot Agents: Local, Background, Cloud, and Sub-Agents Explained</title>
-    <updated>2026-12-03T03:45:24.052Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -586,7 +608,7 @@
 <p>The answer turned out to be yes - with some clever memory management and containerization. This blog post walks through the complete process of dockerizing OmniControl to run efficiently on a 12GB consumer GPU.</p>]]>
     </summary>
     <title>Running FLUX.1 OmniControl on a Consumer GPU: A Docker Implementation tested on RTX 3060</title>
-    <updated>2026-12-03T03:45:24.052Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -669,7 +691,7 @@
     style data fill:#e8f5e9,stroke:#388e3c,stroke-width:2px</pre>]]>
     </summary>
     <title>Microsoft Foundry Cross-Region with Private Endpoints (Part 1)</title>
-    <updated>2026-12-03T03:45:24.052Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -737,7 +759,7 @@
 <h2 id="Understanding-Oh-My-Posh-The-Modern-Prompt-Engine"><a href="#Understanding-Oh-My-Posh-The-Modern-Prompt-Engine" class="headerlink" title="Understanding Oh My Posh: The Modern Prompt Engine"></a>Understanding Oh My Posh: The Modern Prompt Engine</h2><p>Before diving into the automation, it’s worth understanding what Oh My Posh brings to the table and why it’s become the de facto standard for PowerShell prompt customization.</p>]]>
     </summary>
     <title>Pimp My Terminal - Terminal Customization with Oh My Posh - A Cloud Native Terminal Setup</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -773,7 +795,7 @@
 <p><strong>Compliance and Security Scanning:</strong> Security tools and compliance scripts that rely on code search may miss important files if they’re not in the default branch.</p>]]>
     </summary>
     <title>Automating Searchable Branch Configuration in Azure DevOps Repos via REST API</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -867,7 +889,7 @@
 </ol>]]>
     </summary>
     <title>Building Voice Agents with Azure Communication Services Voice Live API and Azure AI Agent Service</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -901,7 +923,7 @@
 <p>The main challenge developers face is distinguishing between project metadata and actual TFVC repository structure. When calling the standard Projects API, you receive project information but not the folder structure within the TFVC repository itself.</p>]]>
     </summary>
     <title>Getting TFVC Repository Structure via Azure DevOps Server API</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -978,7 +1000,7 @@
 <p>Lets check out how this was built and setup…</p>]]>
     </summary>
     <title>How We United 8 Developers Across Restricted Environments Using Azure VMs and Dev Containers</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.837Z</updated>
   </entry>
   <entry>
     <author>
@@ -1032,7 +1054,7 @@
     style I fill:#fff3e0</pre>]]>
     </summary>
     <title>Custom Voices in Azure OpenAI Realtime with Azure Speech Services</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.837Z</updated>
   </entry>
   <entry>
     <author>
@@ -1069,7 +1091,7 @@
 <p>The answer is <strong>yes, they come back</strong>, and <strong>no, you don’t have to write any code</strong>. Easy Auth handles it natively. This post walks through how, with HTTP traces captured byte-for-byte from a live deployment, all reproducible from the <a href="https://github.com/Ricky-G/azure-scenario-hub">Azure Scenario Hub</a>.</p>]]>
     </summary>
     <title>Preserving Custom Query String Parameters Through Azure App Service Easy Auth</title>
-    <updated>2026-12-03T03:45:24.051Z</updated>
+    <updated>2026-12-03T08:00:58.837Z</updated>
   </entry>
   <entry>
     <author>
@@ -1100,7 +1122,7 @@
 <p><img src="/Azure/Storage/Azurite/ignoring-azurite-files/azurite-files.png" alt="Azurite files"></p>]]>
     </summary>
     <title>Ignoring Azurite Files</title>
-    <updated>2026-12-03T03:45:24.050Z</updated>
+    <updated>2026-12-03T08:00:58.836Z</updated>
   </entry>
   <entry>
     <author>
@@ -1142,7 +1164,7 @@
     <title>
       <![CDATA[Extracting GZip & Tar Files Natively in .NET Without External Libraries]]>
     </title>
-    <updated>2026-12-03T03:45:24.102Z</updated>
+    <updated>2026-12-03T08:00:58.881Z</updated>
   </entry>
   <entry>
     <author>
@@ -1184,7 +1206,7 @@
 </ol>]]>
     </summary>
     <title>Unzipping and Shuffling GBs of Data Using Azure Functions</title>
-    <updated>2026-12-03T03:45:24.101Z</updated>
+    <updated>2026-12-03T08:00:58.881Z</updated>
   </entry>
   <entry>
     <author>
@@ -1214,7 +1236,7 @@
 <h2 id="Existing-Documentation-Limitations"><a href="#Existing-Documentation-Limitations" class="headerlink" title="Existing Documentation Limitations"></a>Existing Documentation Limitations</h2><p>While the existing documentation covers various aspects of Azure DevTest Labs, it lacks clear guidance on setting up policies with DevTest Labs in Bicep. This blog post aims to address that gap by providing a Bicep script for creating a DevTest Lab and applying policies to it. Shout out to my colleague <a href="https://www.linkedin.com/in/illian-yuan">Illian Y</a> for persisting and not giving up and finding a away around undocumented features and showing me.</p>]]>
     </summary>
     <title>Azure DevTest Labs Policies</title>
-    <updated>2026-12-03T03:45:24.101Z</updated>
+    <updated>2026-12-03T08:00:58.881Z</updated>
   </entry>
   <entry>
     <author>
@@ -1248,7 +1270,7 @@
 <h2 id="Ways-To-Change-Defaults"><a href="#Ways-To-Change-Defaults" class="headerlink" title="Ways To Change Defaults"></a>Ways To Change Defaults</h2><p>With that, here are a couple of quick ways to make sure your Logic App times out and terminates within the time frame you set. Lets say if we want our Logic App to run no more than 60 seconds at max then:</p>]]>
     </summary>
     <title>Azure Logic Apps Timeout</title>
-    <updated>2026-12-03T03:45:24.101Z</updated>
+    <updated>2026-12-03T08:00:58.880Z</updated>
   </entry>
   <entry>
     <author>
@@ -1285,7 +1307,7 @@
 <h2 id="Options-For-Running-Containers"><a href="#Options-For-Running-Containers" class="headerlink" title="Options For Running Containers"></a>Options For Running Containers</h2><p>So when it comes to running a container in Azure our main options are below<br><img src="/Azure/Container-Apps/create-a-multi-user-experience-for-single-threaded-applications-using-azure-container-apps/container-options.png" alt=" " title="Container Options"></p>]]>
     </summary>
     <title>Create A Multi User Experience For Single Threaded Applications Using Azure Container Apps</title>
-    <updated>2026-12-03T03:45:24.098Z</updated>
+    <updated>2026-12-03T08:00:58.878Z</updated>
   </entry>
   <entry>
     <author>
@@ -1327,7 +1349,7 @@
 <p>This post isn’t focused on the App Gateway itself, it’s more about how and what it can do as an ingress controller for AKS. <a href="https://docs.microsoft.com/en-us/azure/application-gateway/features">You can find out more about App Gateway and all abouts its features here</a></p>]]>
     </summary>
     <title>Application Gateway Ingress Controller For AKS</title>
-    <updated>2026-12-03T03:45:24.096Z</updated>
+    <updated>2026-12-03T08:00:58.877Z</updated>
   </entry>
   <entry>
     <author>
@@ -1364,7 +1386,7 @@
 <h2 id="Possible-Solutions"><a href="#Possible-Solutions" class="headerlink" title="Possible Solutions"></a>Possible Solutions</h2><p>There are two viable solutions here</p>]]>
     </summary>
     <title>Deploying To IP Restricted Azure Function Apps Using GitHub Actions</title>
-    <updated>2026-12-03T03:45:24.073Z</updated>
+    <updated>2026-12-03T08:00:58.856Z</updated>
   </entry>
   <entry>
     <author>
@@ -1401,7 +1423,7 @@
 <p><img src="/Azure/Function-Apps/Security/securing-azure-functions-and-logic-apps/apim-azure-functions-backend.png" alt=" " title="Sample Scenario"></p>]]>
     </summary>
     <title>Securing Azure Functions and Logic Apps</title>
-    <updated>2026-12-03T03:45:24.052Z</updated>
+    <updated>2026-12-03T08:00:58.838Z</updated>
   </entry>
   <entry>
     <author>
@@ -1434,6 +1456,6 @@
 </ul>]]>
     </summary>
     <title>Hello World 👋</title>
-    <updated>2026-12-03T03:45:24.049Z</updated>
+    <updated>2026-12-03T08:00:58.836Z</updated>
   </entry>
 </feed>
